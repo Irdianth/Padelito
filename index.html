@@ -465,7 +465,20 @@ function planCost(sim){
   for(k in h.opp)os+=h.opp[k]*h.opp[k];
   activePlayers(sim).forEach(function(p){lo=Math.min(lo,h.rests[p.id]);hi=Math.max(hi,h.rests[p.id])});
   var spread=hi-lo;
-  return 1e7*spread*spread+1e3*ps+os;
+  return 1e7*spread*spread+1e9*prefixGaps(sim)+1e3*ps+os;
+}
+/* how often, after any round, someone has sat out two or more times more than someone else;
+   keeps sit-outs even at every point, so stopping early is still fair */
+function prefixGaps(sim){
+  var act=activePlayers(sim),rests={},bad=0;
+  act.forEach(function(p){rests[p.id]=p.restOffset||0});
+  sim.rounds.forEach(function(r){
+    r.rest.forEach(function(id){if(id in rests)rests[id]++});
+    var lo=Infinity,hi=-Infinity;
+    act.forEach(function(p){lo=Math.min(lo,rests[p.id]);hi=Math.max(hi,rests[p.id])});
+    if(hi-lo>1)bad+=hi-lo-1;
+  });
+  return bad;
 }
 function circleBlock(sim,count){
   var ids=shuffle(activePlayers(sim).map(function(p){return p.id}));
