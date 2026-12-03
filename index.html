@@ -1761,7 +1761,8 @@ function doSub(who){
     swapIn(m.a);swapIn(m.b);
     var ri=r.rest.indexOf(inP.id);if(ri>=0)r.rest.splice(ri,1);
     if(gone){if(outP)outP.out=true}else r.rest.push(outId);
-    if(fresh||back||gone)msg=redraw(T,s.r+1);
+    /* every swap changes who has played and sat out, so the rounds nobody has started are drawn again */
+    msg=redraw(T,s.r+1);
   }
   s.note=inP.name+" is on for "+outName+"."+(/^Rounds? \d/.test(msg)?" "+msg:"");
   s.sub=null;
